@@ -3,6 +3,7 @@ import { expect, Page, Route, test } from '@playwright/test'
 
 const KYIV = 'kyiv-ua-703448'
 const LONDON = 'london-gb-2643743'
+const NEW_YORK = 'new-york-us-5128581'
 // A seed city, so the nearest stored city is right there; and a spot in the ocean, hundreds of kilometres from any.
 const KHARKIV_POSITION = { latitude: 49.9935, longitude: 36.2304 }
 const MID_ATLANTIC = { latitude: 30, longitude: -40 }
@@ -55,11 +56,17 @@ test('a first visit starts with the largest places of the viewer country', async
     // CloudFront sets this header in production; here the test sends it the way CloudFront would.
     const context = await browser.newContext({ extraHTTPHeaders: { 'CloudFront-Viewer-Country': 'UA' } })
     const page = await context.newPage()
+    const defaultCityRequests: string[] = []
+    page.on('request', (request) => {
+        if (request.url().includes(`/api/cities/${NEW_YORK}`)) defaultCityRequests.push(request.url())
+    })
 
     await page.goto('/')
 
     await expect.poll(() => getChipNames(page)).toEqual(expect.arrayContaining(['Kyiv', 'Kharkiv']))
     await expect(getOverviewTitle(page)).toContainText('Kyiv')
+    await expect(page.locator('[data-slot=card] svg[role=img]').first()).toBeVisible()
+    expect(defaultCityRequests).toEqual([])
 
     await context.close()
 })

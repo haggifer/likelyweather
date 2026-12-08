@@ -1,6 +1,6 @@
 import { usePendingTrack } from '@fa/api-client/hooks/usePendingTrack'
 import { useStarters } from '@fa/hooks/useStarters'
-import { DEFAULT_PLACES, getPlaceChips, getStarterPlaces } from '@fa/shared/places'
+import { DEFAULT_PLACES, getPlaceChips, getShownPlaces, getStarterPlaces } from '@fa/shared/places'
 import { useLocalSearchParams } from 'expo-router'
 import { useEffect } from 'react'
 import { useTranslations } from 'use-intl'
@@ -27,8 +27,9 @@ export function HomeScreen() {
     const isFirstVisit = places === DEFAULT_PLACES
     const starters = useStarters(isFirstVisit)
 
+    const shownPlaces = getShownPlaces(places, starters.data?.items)
     const isChoosingStarters = isFirstVisit && starters.isLoading
-    const chips = isChoosingStarters ? null : getPlaceChips(places)
+    const chips = isChoosingStarters ? null : getPlaceChips(shownPlaces)
     const slug = selected ?? params.city ?? chips?.[0].slug ?? null
 
     useEffect(() => {

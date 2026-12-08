@@ -77,6 +77,11 @@ const repairPlaces = (favorites: Place[], recents: Place[]): Places => {
 // A first visit starts from the largest places of the viewer's country, topped up with the defaults.
 export const getStarterPlaces = (cities: Place[]): Places => repairPlaces([], cities.map(toPlace))
 
+// The starters are stored by an effect, after the render that receives them; that render must already show them, or
+// the default chips open their first city and request its forecast for nothing.
+export const getShownPlaces = (places: Places, starters: Place[] | undefined): Places =>
+    places === DEFAULT_PLACES && starters?.length ? getStarterPlaces(starters) : places
+
 export const getPlaceChips = ({ favorites, recents }: Places): Place[] =>
     [...favorites, ...recents].slice(0, MAX_PLACES)
 

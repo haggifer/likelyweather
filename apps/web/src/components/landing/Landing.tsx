@@ -10,7 +10,7 @@ import { FILL_HEIGHT_PARENT } from '@/lib/fill-height'
 import { updatePlaces } from '@/lib/places-store'
 import { usePendingTrack } from '@fa/api-client/hooks/usePendingTrack'
 import { useStarters } from '@fa/hooks/useStarters'
-import { DEFAULT_PLACES, getPlaceChips, getStarterPlaces } from '@fa/shared/places'
+import { DEFAULT_PLACES, getPlaceChips, getShownPlaces, getStarterPlaces } from '@fa/shared/places'
 import { useTranslations } from 'next-intl'
 import { parseAsString, useQueryState } from 'nuqs'
 import { useEffect } from 'react'
@@ -26,9 +26,10 @@ export function Landing() {
     const isFirstVisit = places === DEFAULT_PLACES
     const starters = useStarters(isFirstVisit)
 
+    const shownPlaces = places && getShownPlaces(places, starters.data?.items)
     // While the country's chips are on their way, the chips and the overview wait rather than open a default city.
     const isChoosingStarters = isFirstVisit && starters.isLoading
-    const chips = places && !isChoosingStarters ? getPlaceChips(places) : null
+    const chips = shownPlaces && !isChoosingStarters ? getPlaceChips(shownPlaces) : null
     // Without a city in the URL the overview opens the viewer's first chip, which is a pinned home city for most.
     const slug = urlSlug ?? chips?.[0].slug ?? null
 
@@ -45,7 +46,7 @@ export function Landing() {
                 <div className="flex w-full flex-col items-center gap-3">
                     <SearchBox isLocateShown onSelectCity={(next) => void setSlug(next)} className="max-w-2xl" />
                     <PlaceChips
-                        places={places}
+                        places={shownPlaces}
                         chips={chips}
                         slug={pending ? null : slug}
                         onSelect={(next) => void setSlug(next)}

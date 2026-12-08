@@ -5,6 +5,7 @@ import {
     getDefaultPlace,
     getPlaceChips,
     getPlaceList,
+    getShownPlaces,
     getStarterPlaces,
     isPinnable,
     parsePlaces,
@@ -153,6 +154,23 @@ describe('getStarterPlaces', () => {
             DEFAULT_PLACES.recents[0].id,
             DEFAULT_PLACES.recents[1].id,
         ])
+    })
+})
+
+describe('getShownPlaces', () => {
+    it('shows a first visit the starters as soon as they arrive', () => {
+        expect(getPlaceChips(getShownPlaces(DEFAULT_PLACES, [BERLIN]))[0].id).toBe(BERLIN.id)
+    })
+
+    it('keeps the defaults while no starters came, or none were found', () => {
+        expect(getShownPlaces(DEFAULT_PLACES, undefined)).toBe(DEFAULT_PLACES)
+        expect(getShownPlaces(DEFAULT_PLACES, [])).toBe(DEFAULT_PLACES)
+    })
+
+    it('keeps stored places whatever the starters say', () => {
+        const stored = addRecent(START, TOKYO)
+
+        expect(getShownPlaces(stored, [BERLIN])).toBe(stored)
     })
 })
 
