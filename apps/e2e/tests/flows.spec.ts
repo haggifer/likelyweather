@@ -386,6 +386,13 @@ test('the language menu switches the interface to Ukrainian', async ({ page }) =
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Likely Weather: порівняння прогнозів погоди')
 })
 
+test('a flag is cached for a month, so no view waits on the web function for it', async ({ request }) => {
+    const response = await request.get('/flags/UA.svg')
+
+    expect(response.ok()).toBe(true)
+    expect(response.headers()['cache-control']).toBe('public, max-age=2592000')
+})
+
 for (const path of ['/', `/city/${KYIV}`]) {
     test(`${path} has no serious accessibility violations`, async ({ page }) => {
         await page.goto(path)

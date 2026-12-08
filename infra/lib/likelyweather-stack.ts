@@ -201,6 +201,12 @@ const createDistribution = (
     })
     const webOrigin = origins.FunctionUrlOrigin.withOriginAccessControl(webUrl)
     const apiOrigin = origins.FunctionUrlOrigin.withOriginAccessControl(apiUrl)
+    const staticAssets: cloudfront.BehaviorOptions = {
+        origin: webOrigin,
+        viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
+        cachePolicy: cloudfront.CachePolicy.CACHING_OPTIMIZED,
+        responseHeadersPolicy: cloudfront.ResponseHeadersPolicy.SECURITY_HEADERS,
+    }
     const wwwRedirect =
         domain &&
         new cloudfront.Function(scope, 'WwwRedirect', {
@@ -224,13 +230,10 @@ const createDistribution = (
                 : undefined,
         },
         additionalBehaviors: {
-            // Content-hashed build assets: cached at the edge for as long as the origin allows.
-            '/_next/static/*': {
-                origin: webOrigin,
-                viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
-                cachePolicy: cloudfront.CachePolicy.CACHING_OPTIMIZED,
-                responseHeadersPolicy: cloudfront.ResponseHeadersPolicy.SECURITY_HEADERS,
-            },
+            // Content-hashed build assets, and the flags (whose Cache-Control comes from next.config): cached at the
+            // edge for as long as the origin allows, so neither waits on the web function.
+            '/_next/static/*': staticAssets,
+            '/flags/*': staticAssets,
             // Before /api/*, which CloudFront would match first.
             '/api/starters': {
                 origin: apiOrigin,

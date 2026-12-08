@@ -160,6 +160,7 @@ describe('LikelyWeatherStack web', () => {
             DistributionConfig: Match.objectLike({
                 CacheBehaviors: Match.arrayWith([
                     Match.objectLike({ PathPattern: '/_next/static/*' }),
+                    Match.objectLike({ PathPattern: '/flags/*', ResponseHeadersPolicyId: Match.anyValue() }),
                     Match.objectLike({ PathPattern: '/api/*' }),
                 ]),
             }),
