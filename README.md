@@ -113,7 +113,8 @@ A daily quota per client (60 upstream fetches, 600 for the whole app) shows as a
 the footer (in the app, in Settings) sends a message to the operator through Amazon SES and stores nothing. The UI comes in
 Ukrainian, English, Spanish, German, French and Russian (the non-English catalogs are machine-drafted and need a native
 review), in light and dark mode, with phone and tablet layouts below 992 px. Android phones get a dismissible "Get the
-app" bar when `NEXT_PUBLIC_APP_PROMO_URL` names an APK release at build time.
+app" bar when `NEXT_PUBLIC_APP_PROMO_URL` names an APK release at build time. With `NEXT_PUBLIC_UMAMI_WEBSITE_ID` set at build
+time, the website loads Umami Cloud's cookieless visitor count, which counts only on likelyweather.com.
 
 ## Architecture
 

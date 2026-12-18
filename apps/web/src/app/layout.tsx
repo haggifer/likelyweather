@@ -1,4 +1,5 @@
 import { Providers } from '@/app/Providers'
+import { Analytics } from '@/components/shell/Analytics'
 import { AppPromoBanner } from '@/components/shell/AppPromoBanner'
 import { Footer } from '@/components/shell/Footer'
 import { TopBar } from '@/components/shell/TopBar'
@@ -55,6 +56,7 @@ export default async function RootLayout({ children }: LayoutProps<'/'>) {
                         <AppPromoBanner />
                     </Providers>
                 </NextIntlClientProvider>
+                <Analytics />
             </body>
         </html>
     )
