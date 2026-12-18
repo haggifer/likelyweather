@@ -4,6 +4,8 @@ import { expect, Page, Route, test } from '@playwright/test'
 const KYIV = 'kyiv-ua-703448'
 const LONDON = 'london-gb-2643743'
 const NEW_YORK = 'new-york-us-5128581'
+// Set for both the build and the run to cover the analytics script, as the phone suite does with the app promo URL.
+const UMAMI_WEBSITE_ID = process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID
 // A seed city, so the nearest stored city is right there; and a spot in the ocean, hundreds of kilometres from any.
 const KHARKIV_POSITION = { latitude: 49.9935, longitude: 36.2304 }
 const MID_ATLANTIC = { latitude: 30, longitude: -40 }
@@ -391,6 +393,21 @@ test('a flag is cached for a month, so no view waits on the web function for it'
 
     expect(response.ok()).toBe(true)
     expect(response.headers()['cache-control']).toBe('public, max-age=2592000')
+})
+
+test('the visitor count loads only in a build with its website ID, and counts only on the live domain', async ({
+    page,
+}) => {
+    await page.goto('/')
+
+    const analytics = page.locator('script[src="https://cloud.umami.is/script.js"]')
+
+    if (UMAMI_WEBSITE_ID) {
+        await expect(analytics).toHaveAttribute('data-website-id', UMAMI_WEBSITE_ID)
+        await expect(analytics).toHaveAttribute('data-domains', 'likelyweather.com')
+    } else {
+        await expect(analytics).toHaveCount(0)
+    }
 })
 
 for (const path of ['/', `/city/${KYIV}`]) {
